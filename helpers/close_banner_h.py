@@ -1,7 +1,9 @@
+import allure
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 
 
+@allure.step("Закрыть рекламный баннер")
 def close_banner(wait) -> None:
     # Ожидаем появление заголовка в модальном окне
     wait.until(EC.visibility_of_element_located((By.XPATH, "//*[contains(text(), 'Level up your automation')]")))

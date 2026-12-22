@@ -1,2 +1,10 @@
 .idea
 .venv
+__pycache__/
+.pytest_cache/
+*.py[cod]
+allure-results*/
+allure-report*/
+artifacts/
+.coverage
+htmlcov/

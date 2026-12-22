@@ -1,22 +1,23 @@
-from typing import List
+import pytest
 
 
-# ------------ POSITIVE DATA ------------
 
-def g_get_valid_params() -> List[List[str]]:
-    return [["qaguru@qa.guru", "qaguru", "Вы успешно вошли"],
-            ["QAGURU@QA.GURU", "qaguru", "Вы успешно вошли"]]
+def g_get_valid_params():
+    return [
+        pytest.param("user1", "password1", "Welcome, user1!", id="valid_credentials"),
+        pytest.param("  user1  ", "  password1  ", "Welcome, user1!", id="trim_spaces"),
+    ]
 
 
-# ------------ NEGATIVE DATA ------------
-
-def g_get_invalid_params() -> List[List[str]]:
-    return [["qaguru@qa.guru", "wrong_pass", "Неверный пароль"],
-            ["unknown@qa.guru", "qaguru", "Такого пользователя не существует"],
-            ["", "qaguru", "Заполните поле Email"],
-            ["qaguru@qa.guru", "", "Заполните поле Пароль"],
-            ["", "", "Заполните поля"],
-            ["qaguruqa.guru", "qaguru", "Email должен содержать символ @"],
-            ["qaguru@", "qaguru", "Введен некорректный Email"],
-            ["@qa.guru", "qaguru", "Введен некорректный Email"],
-            ["qaguru' OR '1'='1", "' OR '1'='1", "Некорректные данные"]]
+def g_get_invalid_params():
+    return [
+        pytest.param("user1", "wrong_password", "Wrong login or password", id="wrong_password"),
+        pytest.param("unknown", "password1", "Wrong login or password", id="unknown_user"),
+        pytest.param("", "password1", "Login is required (minimum 3 characters)", id="empty_login"),
+        pytest.param("user1", "", "Password is required (minimum 6 characters)", id="empty_password"),
+        pytest.param("", "", "Login and password are required (minimum 3 and 6 characters)", id="empty_fields"),
+        pytest.param("ab", "password1", "Login must be at least 3 characters", id="short_login"),
+        pytest.param("user1", "12345", "Password must be at least 6 characters", id="short_password"),
+        pytest.param("USER1", "password1", "Wrong login or password", id="login_case_sensitive"),
+        pytest.param("user1' OR '1'='1", "' OR '1'='1", "Wrong login or password", id="sql_like_text"),
+    ]

@@ -1,19 +1,19 @@
-from typing import cast
-
-from selenium.common.exceptions import TimeoutException
-from selenium.webdriver.common.alert import Alert
-from selenium.webdriver.support.wait import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
+import allure
+from selenium.webdriver.support.ui import WebDriverWait
 
 
-def get_result_message(driver, status_message_locator: tuple[str, str], ) -> str:
-    try:
-        alert = cast(Alert, WebDriverWait(driver, 2).until(EC.alert_is_present()), )
-        message = alert.text
-        alert.accept()
-        return message
+@allure.step("Получить сообщение об авторизации")
+def get_result_message(driver, error_locator, welcome_locator, wait_timeout=10) -> str:
+    def read_visible_message(browser):
+        for locator in (error_locator, welcome_locator):
+            for element in browser.find_elements(*locator):
+                if element.is_displayed() and element.text:
+                    return element.text
+        return False
 
-    except TimeoutException:
-        return WebDriverWait(driver, 5).until(
-            EC.visibility_of_element_located(status_message_locator)
-        ).text
+    message = WebDriverWait(driver, wait_timeout).until(
+        read_visible_message,
+        message="После отправки формы не появилось сообщение об авторизации",
+    )
+    allure.attach(message, "Сообщение формы", allure.attachment_type.TEXT)
+    return message
